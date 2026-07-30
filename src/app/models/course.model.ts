@@ -12,13 +12,21 @@ export interface Course {
 
 /** Envelope for `GET /api/courses` — TMS API contract list shape (`PagedResponse<T>`). */
 export interface PagedResponse<T> {
-  items: T[];
-  totalCount: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  hasPrevious: boolean;
-  hasNext: boolean;
+  data: T[];
+  meta: {
+    totalCount: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    hasNext: number;
+    hasPrevious: number;
+  }
+  links: {
+    slef: string;
+    next: string | null;
+    prev: string | null;
+    enroll: string | null;
+  }
 }
 
 /** One link from `CourseDetailDto.Links` on `GET /api/courses/{id}`.*/
