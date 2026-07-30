@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-enrollment-form',
@@ -14,6 +15,15 @@ export class EnrollmentFormComponent {
   //The "private" keyword means only this class can access it.
 
   private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+  constructor(){
+    const courseId = this.route.snapshot.queryParamMap.get('courseId')
+    if(courseId){
+      this.form.patchValue({
+        courseId
+      })
+    }
+  }
 
   //A signal to track whether the form was submitted (for showing a success message)
   submitted = signal(false);
