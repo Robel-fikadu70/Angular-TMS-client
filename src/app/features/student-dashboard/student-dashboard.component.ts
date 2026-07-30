@@ -21,6 +21,7 @@ export class StudentDashboardComponent {
   //When its value changes, Angular automatically updates the part of the screen that desplays it.
   studentName = signal('Liya kebede');
   earnedCredits = signal(45);
+  currentPage = signal(1);
 
   //computed() creates a read-only signal that derives its value from other signals.
   // It recalculates automatically whenever eaernedCredit() changes no manual refresh.
@@ -29,7 +30,10 @@ export class StudentDashboardComponent {
   );
 
   coursesResource = rxResource({
-    stream: () => this.api.getAll(),
+    params: () => ({
+      page: this.currentPage(),
+    }),
+    stream: ({params}) => this.api.getAll(params.page, 9),
   });
   //A regular method. when called, it updates the earnedCreddits signal.
   //The .update() method recieves the current value (c) and returns the new value(c + 3).
@@ -81,5 +85,21 @@ export class StudentDashboardComponent {
         }
       }
     );
+  }
+
+  nextPage() {
+    const meta = this.coursesResource.value()?.meta;
+
+    if(meta?.hasNext){
+      this.currentPage.update(p => p + 1);
+    }
+  }
+
+  previousPage(){
+    const meta = this.coursesResource.value()?.meta;
+
+    if(meta?.hasPrevious){
+      this.currentPage.update(p => p - 1);
+    }
   }
 }

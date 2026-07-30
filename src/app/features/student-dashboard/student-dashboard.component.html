@@ -76,8 +76,9 @@
         </div>
       } @else {
         <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          @for (course of coursesResource.value()!; track course.id) {
+          @for (course of coursesResource.value()?.data ?? []; track course.id) {
             <tms-course-card [course]="course" (enrollClicked)="handleEnrollment($event)" />
+
           } @empty {
             <div
               class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center text-slate-500"
@@ -85,6 +86,34 @@
               No courses are available this term.
             </div>
           }
+        </div>
+        <div class="mt-10 flex items-center justify-center gap-4">
+          <button
+            (click)="previousPage()"
+            [disabled]="!coursesResource.value()?.meta?.hasPrevious"
+            class="rounded-xl border border-slate-200 px-5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Previous
+          </button>
+
+          <div class="text-sm text-slate-500">
+            Page
+            <span class="font-semibold text-slate-900">
+              {{ coursesResource.value()?.meta?.page }}
+            </span>
+            of
+            <span class="font-semibold text-slate-900">
+              {{ coursesResource.value()?.meta?.totalPages }}
+            </span>
+          </div>
+
+          <button
+            (click)="nextPage()"
+            [disabled]="!coursesResource.value()?.meta?.hasNext"
+            class="rounded-xl bg-slate-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
         </div>
       }
     </section>
