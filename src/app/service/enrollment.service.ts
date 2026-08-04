@@ -1,18 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Enrollment } from '../models/enrollment.model';
+import { Enrollment, EnrollmentStatus, PagedResponsee } from '../models/enrollment.model';
 
 @Service()
 export class EnrollmentService {
     private http = inject(HttpClient);
-    private baseUrl = 'http://localhost:5000/api/enrollments';
+    private baseUrl = 'http://localhost:5237/api/v1/enrollments';
 
-    getAll(): Observable<Enrollment[]>{
-        return this.http.get<Enrollment[]>(this.baseUrl);
-    }
+    getEnrollments(page=1, pageSize=20): Observable<PagedResponsee<Enrollment>>{
+        return this.http.get <PagedResponsee<Enrollment>>(`${this.baseUrl}?page=${page}&pageSize=${pageSize}`);
+    };
 
-    approve(id: string): Observable<void>{
-        return this.http.post<void>(`${this.baseUrl}/${id}/approve`, {})
+    updateStatus(id: number, status:EnrollmentStatus): Observable<Enrollment>{
+        return this.http.patch<Enrollment>(`${this.baseUrl}/${id}/status`, {status})
     }
 }
