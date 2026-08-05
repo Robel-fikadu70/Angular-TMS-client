@@ -29,5 +29,10 @@ export const routes: Routes = [
                 (m) => m.EnrollmentListComponent
             ),
     },
+    {
+        path: "idashboard",
+        loadComponent: () => 
+            import('./features/instructor-dashboard/instructor-dashboard.component').then(m=> m.InstructorDashboardComponent)
+    },
     {path: "", redirectTo: "dashboard", pathMatch: "full"}
 ];
