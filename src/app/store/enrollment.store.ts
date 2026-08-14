@@ -4,7 +4,8 @@ import { Enrollment, EnrollmentStatus } from '../models/enrollment.model';
 import { computed, inject } from '@angular/core';
 import { EnrollmentService } from '../service/enrollment.service';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, concatMap, EMPTY, pipe, tap } from 'rxjs';
+import { catchError, concatMap, EMPTY, pipe, switchMap, tap } from 'rxjs';
+import { LiveSync } from '../service/live-sync';
 
 export const EnrollmentStore = signalStore(
   { providedIn: 'root' },
@@ -25,7 +26,28 @@ export const EnrollmentStore = signalStore(
     ),
   })),
 
-  withMethods((store, api = inject(EnrollmentService)) => ({
+  withMethods((store, api = inject(EnrollmentService), sync = inject(LiveSync)) => ({
+    // Listens to SignalR live sync stream and updates store state automatically
+    listenForLiveUpdates: rxMethod<void>(
+      pipe(
+        tap(() => sync.connect()),
+        switchMap(() => sync.events$),
+        tap((event) => {
+          // Map the string sent from backend to your local Enum values
+          let mappedStatus: EnrollmentStatus;
+
+          if (event.status === 'Approved') {
+            mappedStatus = EnrollmentStatus.Approved;
+          } else if (event.status === 'Rejected') {
+            mappedStatus = EnrollmentStatus.Rejected;
+          } else {
+            mappedStatus = EnrollmentStatus.Pending;
+          }
+          patchState(store, updateEntity({ id: event.id, changes: { status: mappedStatus } }));
+        }),
+      ),
+    ),
+
     // Loading Data
     // Why concatMap here? Because concatMap processes one emission at a time
     // in strict order. If something triggers LoadEnrollments() twice quickly,
