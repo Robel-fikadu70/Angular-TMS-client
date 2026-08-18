@@ -17,4 +17,8 @@ export class CourseService {
   getById(id: string) {
     return this.http.get<CourseDetail>(`${this.baseUrl}/${id}`);
   }
+
+  deleteCourse(id: number){
+    return this.http.delete<void>(`${this.baseUrl}/${id}`)
+  }
 }
