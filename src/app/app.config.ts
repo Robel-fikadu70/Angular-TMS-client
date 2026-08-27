@@ -5,18 +5,19 @@ import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors, withXsrfConfiguration } from '@angular/common/http';
 import { credentialsInterceptor } from './interceptors/credentials.interceptor';
 import { errorInterceptor } from './interceptors/error.interceptor';
+import { jwtInterceptor } from './interceptors/jwt.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(),
-    provideHttpClient(
-      withInterceptors([credentialsInterceptor, errorInterceptor]),
-      withXsrfConfiguration({
-        cookieName: 'XSRF-TOKEN', // Cookie name set by .NET server
-        headerName: 'X-XSRF-TOKEN', // Header expected by .NET server
-      }),
-    ),
+    provideHttpClient(withInterceptors([jwtInterceptor])),
+    // provideHttpClient(
+    //   withInterceptors([credentialsInterceptor, errorInterceptor]),
+    //   withXsrfConfiguration({
+    //     cookieName: 'XSRF-TOKEN', // Cookie name set by .NET server
+    //     headerName: 'X-XSRF-TOKEN', // Header expected by .NET server
+    //   }),
+    // ),
   ],
 };

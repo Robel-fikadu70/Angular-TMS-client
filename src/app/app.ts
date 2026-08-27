@@ -10,25 +10,9 @@ import { AuthService } from './service/auth.service';
   styleUrl: './app.scss'
 })
 export class App implements OnInit{
-  protected readonly title = signal('tms-client');
+  private authService = inject(AuthService); 
 
-
-  //Temporary auto login on page load
-  private store = inject(EnrollmentStore);
-  private authService = inject(AuthService); // 2. Inject AuthService
-  ngOnInit(): void {
-    this.authService.login({ 
-      username: 'admin', 
-      password: 'Password123!' 
-    })
-    .then(() => {
-      console.log('Login Handshake Successful!');
-      // Start loading your data only after successful login handshake
-      // this.store.loadEnrolments();
-      // this.store.listenForLiveUpdates();
-    })
-    .catch(err => {
-      console.error('Login Handshake Failed:', err);
-    });
+  async ngOnInit() {
+    await this.authService.checkAuthStatus();
   }
 }

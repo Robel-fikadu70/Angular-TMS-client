@@ -100,21 +100,22 @@
           </th>
           <td mat-cell *matCellDef="let row" class="px-6 py-4">
             <div class="flex gap-3">
-              <!-- Using component-level helpers (e.g., onApprove/onReject) or direct store updates -->
-              @if (EnrollmentStatus[row.status] === 'Pending') {
-                <button
-                  (click)="onApprove(row.id)"
-                  class="rounded-xl border-1 px-4 py-2 text-sm font-medium text-black transition hover:bg-emerald-700 hover:text-white"
-                >
-                  Approve
-                </button>
+              @if (auth.hasRole('Admin') || auth.hasRole('Instractor')) {
+                @if (EnrollmentStatus[row.status] === 'Pending') {
+                  <button
+                    (click)="onApprove(row.id)"
+                    class="rounded-xl border-1 px-4 py-2 text-sm font-medium text-black transition hover:bg-emerald-700 hover:text-white"
+                  >
+                    Approve
+                  </button>
 
-                <button
-                  (click)="onReject(row.id)"
-                  class="rounded-xl border-1 px-4 py-2 text-sm font-medium text-black transition hover:bg-red-700 hover:text-white"
-                >
-                  Reject
-                </button>
+                  <button
+                    (click)="onReject(row.id)"
+                    class="rounded-xl border-1 px-4 py-2 text-sm font-medium text-black transition hover:bg-red-700 hover:text-white"
+                  >
+                    Reject
+                  </button>
+                }
               }
             </div>
           </td>

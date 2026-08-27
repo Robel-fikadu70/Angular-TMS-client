@@ -4,6 +4,7 @@ import { Enrollment, EnrollmentStatus } from '../../models/enrollment.model';
 import {MatTableModule, MatTableDataSource} from '@angular/material/table';
 import {MatPaginatorModule, MatPaginator} from '@angular/material/paginator';
 import {MatSortModule, MatSort} from '@angular/material/sort';
+import { AuthService } from '../../service/auth.service';
 
 @Component({
   selector: 'app-enrollment-list',
@@ -14,6 +15,7 @@ import {MatSortModule, MatSort} from '@angular/material/sort';
 })
 export class EnrollmentListComponent {
   store = inject(EnrollmentStore);
+  auth = inject(AuthService);
   displayedColumns = ['studentName', 'courseName', 'status', 'actions'];
   //MatTableDataSource bridges our store data into Material's rendering pipeline
   dataSource = new MatTableDataSource<Enrollment>();
