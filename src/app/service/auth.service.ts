@@ -38,7 +38,7 @@ export class AuthService {
 
   hasRole(role: string): boolean {
     const user = this.currentUser();
-    return user?.role === role || user?.role === 'Admin';
+    return user?.role === role;
   }
 
   // Silent Refresh on App Startup (Survives Page Reloads)
@@ -48,7 +48,7 @@ export class AuthService {
 
     try {
       const res = await firstValueFrom(
-        this.http.post<AuthRespose>('/api/v2/auth/refresh', { refreshToken }),
+        this.http.post<AuthRespose>('/api/v1/auth/refresh', { refreshToken }),
       );
       this.setSession(res);
       return true;
@@ -73,12 +73,11 @@ export class AuthService {
     //Decode user payload from jwt
     const payload = JSON.parse(atob(res.accessToken.split('.')[1]));
     this.currentUser.set({
-      email: payload.email || payload.sub,
-      displayName: payload.name || payload.email || 'User',
+      email: payload.email || payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || payload.sub,
+      displayName: payload.name || payload.email || payload['FirstName'] || 'User',
       role:
         payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
-        payload.role ||
-        'Student',
+        payload.role || 'Anonymus'
     });
   }
 

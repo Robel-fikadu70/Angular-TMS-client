@@ -9,10 +9,5 @@ import { AuthService } from './service/auth.service';
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App implements OnInit{
-  private authService = inject(AuthService); 
-
-  async ngOnInit() {
-    await this.authService.checkAuthStatus();
-  }
+export class App {
 }

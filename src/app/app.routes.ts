@@ -48,6 +48,13 @@ export const routes: Routes = [
         (m) => m.GradeSubmissionComponent,
       ),
   },
+  {
+    path: 'unauthorized',
+    loadComponent: () =>
+      import('./features/unauthorized/unauthorized.component').then(
+        (m) => m.UnauthorizedComponent
+      ),
+  },
   // {
   //   path: 'admin/courses',
   //   component: AdminCourseListComponent,
