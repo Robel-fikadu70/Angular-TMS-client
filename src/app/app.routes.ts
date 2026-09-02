@@ -49,6 +49,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'update-course',
+    canActivate: [roleGuard('Instructor')],
+    loadComponent: () =>
+      import('./features/edit-course/edit-course.component').then(
+        (m) => m.EditCourseComponent,
+      ),
+  },
+  {
     path: 'unauthorized',
     loadComponent: () =>
       import('./features/unauthorized/unauthorized.component').then(

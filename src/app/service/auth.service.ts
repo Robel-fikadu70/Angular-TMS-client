@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, Service, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
+import { environment } from '../../environments/environment.development';
 
 export interface TmsUser {
+  userId: string;
   email: string;
   displayName: string;
   role: string;
@@ -19,66 +21,45 @@ export interface RegisterRequest {
   lastName: string;
   role: string;
 }
-export interface AuthRespose {
-  accessToken: string;
-  refreshToken: string;
-}
 
 @Service()
 export class AuthService {
   private http = inject(HttpClient);
+  private readonly authUrl = `${environment.apiUrl}/v1/auth`;
   private router = inject(Router);
 
-  public accessToken = signal<string | null>(null);
+  //public accessToken = signal<string | null>(null);
   currentUser = signal<TmsUser | null>(null);
 
-  getAccessToken(): string | null {
-    return this.accessToken();
-  }
+  // getAccessToken(): string | null {
+  //   return this.accessToken();
+  // }
 
   hasRole(role: string): boolean {
     const user = this.currentUser();
     return user?.role === role;
   }
 
-  // Silent Refresh on App Startup (Survives Page Reloads)
-  async checkAuthStatus(): Promise<boolean> {
-    const refreshToken = sessionStorage.getItem('refreshToken');
-    if (!refreshToken) return false;
+  async login(credentials: LoginRequest): Promise<void> {
+    const user = await firstValueFrom(
+      this.http.post<TmsUser>(`${this.authUrl}/login`, credentials),
+    );
+    this.currentUser.set(user);
+    this.router.navigate(['/dashboard']);
+  }
 
+  //called once on app startup
+  async checkSession(): Promise<void> {
     try {
-      const res = await firstValueFrom(
-        this.http.post<AuthRespose>('/api/v1/auth/refresh', { refreshToken }),
-      );
-      this.setSession(res);
-      return true;
+      const user = await firstValueFrom(this.http.get<TmsUser>(`${this.authUrl}/me`));
+      this.currentUser.set(user);
     } catch {
-      this.logOut();
-      return false;
+      this.currentUser.set(null);
     }
   }
 
-  async login(credentials: LoginRequest): Promise<void> {
-    const res = await firstValueFrom(
-      this.http.post<AuthRespose>('/api/v1/auth/login', credentials),
-    );
-    this.setSession(res);
-    this.router.navigate(['/dashboard'])
-  }
-
-  private setSession(res: AuthRespose): void {
-    this.accessToken.set(res.accessToken);
-    sessionStorage.setItem('refreshToken', res.refreshToken);
-
-    //Decode user payload from jwt
-    const payload = JSON.parse(atob(res.accessToken.split('.')[1]));
-    this.currentUser.set({
-      email: payload.email || payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || payload.sub,
-      displayName: payload.name || payload.email || payload['FirstName'] || 'User',
-      role:
-        payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
-        payload.role || 'Anonymus'
-    });
+  refreshToken(): Observable<void> {
+    return this.http.post<void>(`${this.authUrl}/refresh`, {});
   }
 
   async register(data: RegisterRequest): Promise<void> {
@@ -86,10 +67,16 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
-  logOut(): void {
-    this.accessToken.set(null);
+  async logOut(): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post(`${this.authUrl}/logout`, {}));
+    } finally {
+      this.clearSession();
+      this.router.navigate(["/login"])
+    }
+  }
+
+  clearSession(): void {
     this.currentUser.set(null);
-    sessionStorage.removeItem('refreshToken');
-    this.router.navigate(['/login']);
   }
 }

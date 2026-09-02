@@ -2,7 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Course, CourseDetail, PagedResponse } from '../models/course.model';
 import { environment } from '../../environments/environment';
+import { Observable } from 'rxjs';
 
+export interface UpdateCourseDto{
+  title: string;
+}
 @Service()
 export class CourseService {
   private http = inject(HttpClient);
@@ -20,5 +24,9 @@ export class CourseService {
 
   deleteCourse(id: number){
     return this.http.delete<void>(`${this.baseUrl}/${id}`)
+  }
+
+  updateCourse(id: number, dto: UpdateCourseDto): Observable<void>{
+    return this.http.put<void>(`${this.baseUrl}/${id}`, dto);
   }
 }

@@ -29,9 +29,9 @@ export class GradeSubmissionComponent {
   private fb = inject(FormBuilder);
   // Reactive Form definition with initial model values and validators
   gradeForm = this.fb.group({
-    studentId: [101, [Validators.required, Validators.min(1)]],
-    courseId: [302, [Validators.required, Validators.min(1)]],
-    score: [88, [Validators.required, Validators.min(0), Validators.max(100)]],
+    studentId: ["", [Validators.required, Validators.min(1)]],
+    courseId: ["", [Validators.required, Validators.min(1)]],
+    score: ["", [Validators.required, Validators.min(0), Validators.max(100)]],
   });
   isSubmitting = false;
   submissionStatus = '';

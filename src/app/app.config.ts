@@ -12,17 +12,16 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withInterceptors([jwtInterceptor])),
+    provideHttpClient(
+      withInterceptors([credentialsInterceptor, errorInterceptor]),
+      withXsrfConfiguration({
+        cookieName: 'XSRF-TOKEN', //set by .NET server middleware
+        headerName: 'X-XSRF-TOKEN', //Expected by .Net antiforgery middleware
+      }),
+    ),
     provideAppInitializer(() => {
       const auth = inject(AuthService);
-      return auth.checkAuthStatus();
-    })
-    // provideHttpClient(
-    //   withInterceptors([credentialsInterceptor, errorInterceptor]),
-    //   withXsrfConfiguration({
-    //     cookieName: 'XSRF-TOKEN', // Cookie name set by .NET server
-    //     headerName: 'X-XSRF-TOKEN', // Header expected by .NET server
-    //   }),
-    // ),
+      return auth.checkSession();
+    }),
   ],
 };
